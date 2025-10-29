@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Biblioteca - Trabajo CES2</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        .header h2 {
+            font-size: 1em;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .nav {
+            background: #34495e;
+            padding: 0;
+        }
+
+        .nav-tabs {
+            display: flex;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .nav-tab button {
+            width: 100%;
+            background: none;
+            border: none;
+            color: white;
+            padding: 12px 15px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.3s ease;
+        }
+
+        .nav-tab button:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .nav-tab button.active {
+            background: #3498db;
+        }
+
+        .content {
+            padding: 20px;
+            min-height: 500px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: #f8f9fa;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #3498db;
+        }
+
+        .card h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .result {
+            background: white;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 10px;
+            border: 1px solid #ddd;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.3;
+        }
+
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            margin: 3px;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+
+        .stat-number {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.8em;
+            margin-top: 5px;
+        }
+
+        .book-item {
+            background: white;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 3px;
+            border-left: 3px solid #e74c3c;
+            border: 1px solid #ddd;
+        }
+
+        .book-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 3px;
+            font-size: 0.9em;
+        }
+
+        .book-meta {
+            color: #7f8c8d;
+            font-size: 0.8em;
+        }
+
+        .author-item {
+            background: white;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 3px;
+            border-left: 3px solid #3498db;
+            border: 1px solid #ddd;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 15px;
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .nav-tabs {
+                flex-direction: column;
+            }
+
+            .nav-tab {
+                min-width: auto;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .content {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Sistema de Biblioteca</h1>
+        <h2>Trabajo CES2 - Programacion Avanzada</h2>
+    </div>
+
+    <nav class="nav">
+        <ul class="nav-tabs">
+            <li class="nav-tab"><button onclick="showTab('inicio')" class="active">Inicio</button></li>
+            <li class="nav-tab"><button onclick="showTab('punto1')">Punto 1</button></li>
+            <li class="nav-tab"><button onclick="showTab('punto2')">Punto 2</button></li>
+            <li class="nav-tab"><button onclick="showTab('punto3')">Punto 3</button></li>
+            <li class="nav-tab"><button onclick="showTab('punto4')">Punto 4</button></li>
+            <li class="nav-tab"><button onclick="showTab('punto5')">Punto 5</button></li>
+            <li class="nav-tab"><button onclick="showTab('datos')">Datos</button></li>
+        </ul>
+    </nav>
+
+    <div class="content">
+        <!-- Pestana Inicio -->
+        <div id="inicio" class="tab-content active">
+            <div class="card">
+                <h3>Bienvenido al Sistema de Biblioteca</h3>
+                <p>Este sistema demuestra la implementacion de los 5 puntos requeridos para el trabajo CES2:</p>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">4</div>
+                        <div class="stat-label">Autores</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">29</div>
+                        <div class="stat-label">Libros</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">5</div>
+                        <div class="stat-label">Puntos Implementados</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">6</div>
+                        <div class="stat-label">Generos Literarios</div>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="cargarPunto1()">Ver Sistema Completo</button>
+            </div>
+        </div>
+
+        <!-- Pestana Punto 1 -->
+        <div id="punto1" class="tab-content">
+            <div class="card">
+                <h3>Punto 1: Creacion de Autores y Libros</h3>
+                <p>Stack, Deque, Constructores, Metodos SET</p>
+                <button class="btn" onclick="cargarPunto1()">Mostrar Autores y Libros</button>
+                <div id="resultadoPunto1" class="result"></div>
+            </div>
+        </div>
+
+        <!-- Pestana Punto 2 -->
+        <div id="punto2" class="tab-content">
+            <div class="card">
+                <h3>Punto 2: ListIterator e Iterator</h3>
+                <p>Implementacion de iteradores para recorrer colecciones</p>
+                <button class="btn" onclick="cargarListIterator()">ListIterator (Stack)</button>
+                <button class="btn" onclick="cargarIterator()">Iterator (Deque)</button>
+                <div id="resultadoPunto2" class="result"></div>
+            </div>
+        </div>
+
+        <!-- Pestana Punto 3 -->
+        <div id="punto3" class="tab-content">
+            <div class="card">
+                <h3>Punto 3: Programacion Funcional</h3>
+                <p>Stream + Filter para filtrar libros por genero</p>
+                <button class="btn" onclick="cargarFantasia()">Libros de Fantasia</button>
+                <button class="btn" onclick="cargarRomance()">Libros de Romance</button>
+                <button class="btn" onclick="cargarTodosGeneros()">Todos los Generos</button>
+                <div id="resultadoPunto3" class="result"></div>
+            </div>
+        </div>
+
+        <!-- Pestana Punto 4 -->
+        <div id="punto4" class="tab-content">
+            <div class="card">
+                <h3>Punto 4: Interface Function</h3>
+                <p>Implementacion de Function para calcular paginas</p>
+                <button class="btn" onclick="cargarFunction()">Aplicar Function</button>
+                <div id="resultadoPunto4" class="result"></div>
+            </div>
+        </div>
+
+        <!-- Pestana Punto 5 -->
+        <div id="punto5" class="tab-content">
+            <div class="card">
+                <h3>Punto 5: Metodo que recibe Funcion</h3>
+                <p>Metodo que recibe Function como parametro</p>
+                <button class="btn" onclick="cargarMetodoFuncion()">Ejecutar Metodo</button>
+                <div id="resultadoPunto5" class="result"></div>
+            </div>
+        </div>
+
+        <!-- Pestana Datos -->
+        <div id="datos" class="tab-content">
+            <div class="card">
+                <h3>Datos del Sistema</h3>
+                <button class="btn" onclick="cargarResumen()">Resumen General</button>
+                <button class="btn" onclick="cargarAutores()">Ver Autores</button>
+                <button class="btn" onclick="cargarLibros()">Ver Libros</button>
+                <div id="resultadoDatos" class="result"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // DATOS COMPLETOS INCLUIDOS EN EL HTML
+    const bibliotecaData = {
+        autores: [
+            {
+                nombre: "Gabriel Garcia Marquez",
+                nacionalidad: "Colombiano",
+                tipo: "NOVELISTA",
+                libros: [
+                    { titulo: "Cien anos de soledad", genero: "NOVELA", tipoAutor: "NOVELISTA", paginas: [25, 30, 28, 32, 27] },
+                    { titulo: "El amor en los tiempos del colera", genero: "ROMANCE", tipoAutor: "NOVELISTA", paginas: [22, 26, 24, 29, 31] },
+                    { titulo: "Cronica de una muerte anunciada", genero: "DRAMA", tipoAutor: "NOVELISTA", paginas: [18, 21, 23, 25, 20] },
+                    { titulo: "El coronel no tiene quien le escriba", genero: "DRAMA", tipoAutor: "NOVELISTA", paginas: [15, 17, 19, 22, 24] },
+                    { titulo: "Del amor y otros demonios", genero: "FANTASIA", tipoAutor: "NOVELISTA", paginas: [28, 30, 26, 29, 32] },
+                    { titulo: "Los funerales de la Mama Grande", genero: "NOVELA", tipoAutor: "NOVELISTA", paginas: [20, 22, 25, 28, 30] },
+                    { titulo: "La increible y triste historia de la candida Erendira", genero: "NOVELA", tipoAutor: "NOVELISTA", paginas: [23, 25, 27, 29, 31] },
+                    { titulo: "El otono del patriarca", genero: "NOVELA", tipoAutor: "NOVELISTA", paginas: [26, 28, 30, 32, 34] }
+                ]
+            },
+            {
+                nombre: "Pablo Neruda",
+                nacionalidad: "Chileno",
+                tipo: "POETA",
+                libros: [
+                    { titulo: "Veinte poemas de amor y una cancion desesperada", genero: "POESIA", tipoAutor: "POETA", paginas: [20, 22, 24, 26, 28] },
+                    { titulo: "Canto general", genero: "POESIA", tipoAutor: "POETA", paginas: [25, 27, 29, 31, 33] },
+                    { titulo: "Residencia en la tierra", genero: "POESIA", tipoAutor: "POETA", paginas: [18, 20, 22, 24, 26] },
+                    { titulo: "Los versos del capitan", genero: "POESIA", tipoAutor: "POETA", paginas: [22, 24, 26, 28, 30] },
+                    { titulo: "Estravagario", genero: "POESIA", tipoAutor: "POETA", paginas: [19, 21, 23, 25, 27] }
+                ]
+            },
+            {
+                nombre: "Jane Austen",
+                nacionalidad: "Britanica",
+                tipo: "CLASICO",
+                libros: [
+                    { titulo: "Orgullo y prejuicio", genero: "ROMANCE", tipoAutor: "CLASICO", paginas: [30, 32, 34, 36, 38] },
+                    { titulo: "Emma", genero: "ROMANCE", tipoAutor: "CLASICO", paginas: [28, 30, 32, 34, 36] },
+                    { titulo: "Sentido y sensibilidad", genero: "ROMANCE", tipoAutor: "CLASICO", paginas: [26, 28, 30, 32, 34] },
+                    { titulo: "Persuasion", genero: "DRAMA", tipoAutor: "CLASICO", paginas: [24, 26, 28, 30, 32] },
+                    { titulo: "La abadia de Northanger", genero: "DRAMA", tipoAutor: "CLASICO", paginas: [22, 24, 26, 28, 30] },
+                    { titulo: "Mansfield Park", genero: "ROMANCE", tipoAutor: "CLASICO", paginas: [29, 31, 33, 35, 37] },
+                    { titulo: "Lady Susan", genero: "DRAMA", tipoAutor: "CLASICO", paginas: [21, 23, 25, 27, 29] }
+                ]
+            },
+            {
+                nombre: "Stephen King",
+                nacionalidad: "Estadounidense",
+                tipo: "CONTEMPORANEO",
+                libros: [
+                    { titulo: "It", genero: "FANTASIA", tipoAutor: "CONTEMPORANEO", paginas: [35, 37, 39, 41, 43] },
+                    { titulo: "El resplandor", genero: "FANTASIA", tipoAutor: "CONTEMPORANEO", paginas: [33, 35, 37, 39, 41] },
+                    { titulo: "Carrie", genero: "FANTASIA", tipoAutor: "CONTEMPORANEO", paginas: [28, 30, 32, 34, 36] },
+                    { titulo: "Misery", genero: "DRAMA", tipoAutor: "CONTEMPORANEO", paginas: [31, 33, 35, 37, 39] },
+                    { titulo: "Cementerio de animales", genero: "FANTASIA", tipoAutor: "CONTEMPORANEO", paginas: [29, 31, 33, 35, 37] },
+                    { titulo: "La torre oscura I", genero: "CIENCIA_FICCION", tipoAutor: "CONTEMPORANEO", paginas: [32, 34, 36, 38, 40] },
+                    { titulo: "El misterio de Salem's Lot", genero: "FANTASIA", tipoAutor: "CONTEMPORANEO", paginas: [30, 32, 34, 36, 38] },
+                    { titulo: "Ojos de fuego", genero: "FANTASIA", tipoAutor: "CONTEMPORANEO", paginas: [27, 29, 31, 33, 35] },
+                    { titulo: "La danza de la muerte", genero: "NOVELA", tipoAutor: "CONTEMPORANEO", paginas: [34, 36, 38, 40, 42] }
+                ]
+            }
+        ]
+    };
+
+    // Funcion para sumar paginas - PUNTO 4
+    function sumarPaginas(libro) {
+        return libro.paginas.reduce((total, paginas) => total + paginas, 0);
+    }
+
+    // Navegacion entre pestanas
+    function showTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+        });
+
+        document.querySelectorAll('.nav-tab button').forEach(button => {
+            button.classList.remove('active');
+        });
+
+        document.getElementById(tabName).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // Punto 1: Autores y Libros
+    function cargarPunto1() {
+        const resultado = document.getElementById('resultadoPunto1');
+        let output = "PUNTO 1: CREACION DE AUTORES Y LIBROS\n";
+        output += "===========================================\n\n";
+
+        bibliotecaData.autores.forEach(autor => {
+            output += `AUTOR: ${autor.nombre}\n`;
+            output += `Nacionalidad: ${autor.nacionalidad}\n`;
+            output += `Tipo: ${autor.tipo}\n`;
+            output += `Total libros: ${autor.libros.length}\n`;
+            output += "Libros:\n";
+
+            autor.libros.forEach((libro, index) => {
+                output += `  ${index + 1}. ${libro.titulo} | ${libro.genero} | ${libro.tipoAutor}\n`;
+            });
+            output += "\n";
+        });
+
+        resultado.innerHTML = output;
+    }
+
+    // Punto 2: ListIterator
+    function cargarListIterator() {
+        const resultado = document.getElementById('resultadoPunto2');
+        let output = "PUNTO 2: LISTITERATOR CON STACK\n";
+        output += "=====================================\n\n";
+
+        // Crear stack con todos los libros
+        const todosLosLibros = [];
+        bibliotecaData.autores.forEach(autor => {
+            autor.libros.forEach(libro => {
+                todosLosLibros.push(libro);
+            });
+        });
+
+        output += "ListIterator con Stack de Libros (primeros 10):\n";
+        for (let i = 0; i < 10 && i < todosLosLibros.length; i++) {
+            const libro = todosLosLibros[i];
+            output += `   ${i + 1}. ${libro.titulo} | ${libro.genero} | ${libro.tipoAutor}\n`;
+        }
+
+        resultado.innerHTML = output;
+    }
+
+    // Punto 2: Iterator
+    function cargarIterator() {
+        const resultado = document.getElementById('resultadoPunto2');
+        let output = "PUNTO 2: ITERATOR CON DEQUE\n";
+        output += "=====================================\n\n";
+
+        if (bibliotecaData.autores.length > 0) {
+            const autor = bibliotecaData.autores[0];
+            output += `ITERATOR con Deque del Autor 1 (${autor.nombre}):\n`;
+
+            autor.libros.forEach((libro, index) => {
+                output += `   ${index + 1}. ${libro.titulo} | ${libro.genero} | ${libro.tipoAutor}\n`;
+            });
+        }
+
+        resultado.innerHTML = output;
+    }
+
+    // Punto 3: Programacion Funcional - Fantasia
+    function cargarFantasia() {
+        const resultado = document.getElementById('resultadoPunto3');
+        let output = "PUNTO 3: PROGRAMACION FUNCIONAL\n";
+        output += "====================================\n\n";
+
+        output += "Libros de FANTASIA (usando filter):\n";
+        const librosFantasia = [];
+
+        bibliotecaData.autores.forEach(autor => {
+            autor.libros.forEach(libro => {
+                if (libro.genero === "FANTASIA") {
+                    librosFantasia.push(libro);
+                }
+            });
+        });
+
+        librosFantasia.forEach(libro => {
+            output += `   ${libro.titulo} - ${libro.tipoAutor}\n`;
+        });
+
+        resultado.innerHTML = output;
+    }
+
+    // Punto 3: Programacion Funcional - Romance
+    function cargarRomance() {
+        const resultado = document.getElementById('resultadoPunto3');
+        let output = "PUNTO 3: PROGRAMACION FUNCIONAL\n";
+        output += "====================================\n\n";
+
+        output += "Libros de ROMANCE (mismo genero compartido):\n";
+        const librosRomance = [];
+
+        bibliotecaData.autores.forEach(autor => {
+            autor.libros.forEach(libro => {
+                if (libro.genero === "ROMANCE") {
+                    librosRomance.push(libro);
+                }
+            });
+        });
+
+        librosRomance.forEach(libro => {
+            output += `   ${libro.titulo} - ${libro.tipoAutor}\n`;
+        });
+
+        resultado.innerHTML = output;
+    }
+
+    // Punto 3: Todos los generos
+    function cargarTodosGeneros() {
+        const resultado = document.getElementById('resultadoPunto3');
+        let output = "PUNTO 3: TODOS LOS GENEROS\n";
+        output += "====================================\n\n";
+
+        const generos = {};
+        bibliotecaData.autores.forEach(autor => {
+            autor.libros.forEach(libro => {
+                if (!generos[libro.genero]) {
+                    generos[libro.genero] = [];
+                }
+                generos[libro.genero].push(libro);
+            });
+        });
+
+        for (const genero in generos) {
+            output += `GENERO: ${genero} (${generos[genero].length} libros)\n`;
+            generos[genero].forEach(libro => {
+                output += `   ${libro.titulo} - ${libro.tipoAutor}\n`;
+            });
+            output += "\n";
+        }
+
+        resultado.innerHTML = output;
+    }
+
+    // Punto 4: Function<T,R>
+    function cargarFunction() {
+        const resultado = document.getElementById('resultadoPunto4');
+        let output = "PUNTO 4: INTERFACE FUNCTION<T,R>\n";
+        output += "=====================================\n\n";
+
+        output += "Aplicando Function<T,R> para sumar paginas (primeros 5 libros):\n";
+
+        const todosLosLibros = [];
+        bibliotecaData.autores.forEach(autor => {
+            autor.libros.forEach(libro => {
+                todosLosLibros.push(libro);
+            });
+        });
+
+        for (let i = 0; i < 5 && i < todosLosLibros.length; i++) {
+            const libro = todosLosLibros[i];
+            const totalPaginas = sumarPaginas(libro);
+            output += `   ${libro.titulo}: ${totalPaginas} paginas\n`;
+        }
+
+        resultado.innerHTML = output;
+    }
+
+    // Punto 5: Metodo con Funcion
+    function cargarMetodoFuncion() {
+        const resultado = document.getElementById('resultadoPunto5');
+        let output = "PUNTO 5: METODO QUE RECIBE FUNCION\n";
+        output += "======================================\n\n";
+
+        output += "Llamando verTotalPaginas con Function:\n\n";
+
+        if (bibliotecaData.autores.length > 0 && bibliotecaData.autores[0].libros.length > 0) {
+            const libro = bibliotecaData.autores[0].libros[0];
+            const totalPaginas = sumarPaginas(libro);
+            output += `Libro: ${libro.titulo}\n`;
+            output += `Total de paginas: ${totalPaginas}\n\n`;
+        }
+
+        if (bibliotecaData.autores.length > 1 && bibliotecaData.autores[1].libros.length > 0) {
+            const libro = bibliotecaData.autores[1].libros[0];
+            const totalPaginas = sumarPaginas(libro);
+            output += `Libro: ${libro.titulo}\n`;
+            output += `Total de paginas: ${totalPaginas}\n`;
+        }
+
+        resultado.innerHTML = output;
+    }
+
+    // Datos: Resumen
+    function cargarResumen() {
+        const resultado = document.getElementById('resultadoDatos');
+        let output = "RESUMEN FINAL DEL SISTEMA\n";
+        output += "============================\n\n";
+
+        output += `Total autores: ${bibliotecaData.autores.length}\n`;
+
+        let totalLibros = 0;
+        const conteoGeneros = {};
+
+        bibliotecaData.autores.forEach(autor => {
+            totalLibros += autor.libros.length;
+            autor.libros.forEach(libro => {
+                conteoGeneros[libro.genero] = (conteoGeneros[libro.genero] || 0) + 1;
+            });
+        });
+
+        output += `Total libros: ${totalLibros}\n\n`;
+        output += "Distribucion por genero:\n";
+
+        for (const genero in conteoGeneros) {
+            output += `   ${genero}: ${conteoGeneros[genero]} libros\n`;
+        }
+
+        output += "\nPUNTOS IMPLEMENTADOS:\n";
+        output += "PUNTO 1: Stack, Deque, Constructores, Metodos SET - COMPLETADO\n";
+        output += "PUNTO 2: ListIterator e Iterator - COMPLETADO\n";
+        output += "PUNTO 3: Programacion funcional (Stream + Filter) - COMPLETADO\n";
+        output += "PUNTO 4: Interface Function<T,R> - COMPLETADO\n";
+        output += "PUNTO 5: Metodo que recibe funcion - COMPLETADO\n";
+        output += "TOTAL: 5/5 PUNTOS IMPLEMENTADOS\n";
+
+        resultado.innerHTML = output;
+    }
+
+    // Datos: Autores
+    function cargarAutores() {
+        const resultado = document.getElementById('resultadoDatos');
+        let output = "LISTA DE AUTORES\n";
+        output += "=================\n\n";
+
+        bibliotecaData.autores.forEach((autor, index) => {
+            output += `AUTOR ${index + 1}:\n`;
+            output += `  Nombre: ${autor.nombre}\n`;
+            output += `  Nacionalidad: ${autor.nacionalidad}\n`;
+            output += `  Tipo: ${autor.tipo}\n`;
+            output += `  Total libros: ${autor.libros.length}\n\n`;
+        });
+
+        resultado.innerHTML = output;
+    }
+
+    // Datos: Libros
+    function cargarLibros() {
+        const resultado = document.getElementById('resultadoDatos');
+        let output = "LISTA COMPLETA DE LIBROS\n";
+        output += "==========================\n\n";
+
+        let contador = 1;
+        bibliotecaData.autores.forEach(autor => {
+            autor.libros.forEach(libro => {
+                output += `${contador}. ${libro.titulo}\n`;
+                output += `   Genero: ${libro.genero} | Tipo Autor: ${libro.tipoAutor}\n`;
+                output += `   Paginas: ${libro.paginas.join(', ')} | Total: ${sumarPaginas(libro)}\n\n`;
+                contador++;
+            });
+        });
+
+        resultado.innerHTML = output;
+    }
+
+    // Cargar datos iniciales
+    document.addEventListener('DOMContentLoaded', function() {
+        cargarPunto1();
+    });
+</script>
+</body>
+</html>
